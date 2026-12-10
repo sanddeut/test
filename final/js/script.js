@@ -94,7 +94,7 @@ var SCENARIO = {
       id: "final", screen: 10, kind: "ask", owner: "ai",
       say: "이대로 택시를 부를까요?",
       viz: { type: "summary" },
-      chips: [{ label: "호출하기", action: "next", primary: true }, { label: "고칠 게 있어요", action: "change" }],
+      chips: [{ label: "호출하기", action: "next", primary: true }, { label: "내용 고치기", action: "change" }],
     },
     {
       id: "done", screen: 11, kind: "done", owner: "none",

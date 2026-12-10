@@ -1,0 +1,30 @@
+/* 디자인 토큰 — 시각 디자인은 마지막에 이 파일 한 곳에서 다듬어요. */
+:root {
+  --font: "Noto Sans KR", "Apple SD Gothic Neo", "WenQuanYi Zen Hei", sans-serif;
+
+  --bg: #F6F5F1;
+  --surface: #FFFFFF;
+  --ink: #1B1A1F;
+  --ink-2: #55535C;
+  --ink-3: #8C8A93;
+  --line: #E4E2DC;
+  --accent: #5A3FD1;
+  --accent-soft: #ECE8FB;
+  --accent-ink: #FFFFFF;
+  --warn: #C2410C;
+  --warn-soft: #FDEEE4;
+  --ok: #137A4B;
+
+  --say-size: 30px;
+  --say-line: 1.36;
+  --body-size: 17px;
+  --small-size: 15px;
+
+  --radius: 20px;
+  --radius-sm: 12px;
+  --pad: 20px;
+
+  --topbar-h: 52px;
+  --navbar-h: 44px;
+  --talk-size: 96px;
+}
