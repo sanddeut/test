@@ -1,7 +1,15 @@
 // 진행 제어 — 자동 재생(대본), 클릭, 키보드, ?s=N 캡처.
 // 타이머는 만든 시점의 epoch를 기억하고, 상태가 바뀌었으면(epoch 다름) 아무것도 하지 않아요.
 (function () {
+  // ?s=8&mode=text&play=1 또는 #s8-text-play (아티팩트 링크에서는 # 주소만 전달돼요)
   var params = new URLSearchParams(location.search);
+  var h = location.hash.slice(1);
+  if (h) {
+    var hs = h.match(/s(\d+)/); if (hs) params.set("s", hs[1]);
+    if (/text/.test(h)) params.set("mode", "text");
+    if (/play/.test(h)) params.set("play", "1");
+  }
+  window.addEventListener("hashchange", function () { location.reload(); });
   var mode = params.get("mode") === "text" ? "text" : "voice";
   var engine = createEngine(SCENARIO, { mode: mode });
   var phone = document.getElementById("phone");
