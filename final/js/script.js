@@ -18,7 +18,7 @@ var SCENARIO = {
   steps: [
     {
       id: "start", screen: 1, kind: "start", owner: "none",
-      say: "무엇을 도와드릴까요?",
+      say: "오늘은 어떤 일을\n도와드릴까요?",
       sub: "말로 하거나 글로 써서 시키시면, 제가 앱을 대신 써서 해 드려요.",
     },
     {

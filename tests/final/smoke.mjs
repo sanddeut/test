@@ -117,7 +117,7 @@ try {
     await page.close();
   }
   // 자동 재생: 처음부터 끝까지 대본대로 (말로 하기는 16번을 거침)
-  for (const [mode, want] of [['voice', '1 2 3 4 5 16 5 6 7 8 9 10 11'], ['text', '1 2 3 4 5 6 7 8 9 10 11']]) {
+  for (const [mode, want] of [['voice', '1 16 2 3 4 5 16 5 6 7 8 9 10 11'], ['text', '1 2 3 4 5 6 7 8 9 10 11']]) {
     const { page, errors } = await open(`?mode=${mode}&play=1`);
     const seq = []; const t0 = Date.now();
     while (Date.now() - t0 < 90000) {

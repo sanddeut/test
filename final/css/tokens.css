@@ -1,6 +1,7 @@
+@font-face { font-family: "Pretendard"; src: url(../fonts/PretendardVariable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 /* 디자인 토큰 — 색·글자·크기는 이 파일 한 곳에서 바꿔요. */
 :root {
-  --font: "Noto Sans KR", "Apple SD Gothic Neo", "WenQuanYi Zen Hei", sans-serif;
+  --font: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "WenQuanYi Zen Hei", sans-serif;
 
   /* 색 */
   --bg: #F3F1EC;          /* 화면 바탕 (따뜻한 미색) */

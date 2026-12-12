@@ -291,3 +291,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* 자리 고정: 말풍선 두 줄 높이로 고정, 아래 정렬. 시작 화면도 이전/다음 줄 자리는 비워 둠 */
 #mine { height: 70px; min-height: 0; align-items: flex-end; overflow: hidden; }
 #turns[hidden] { display: flex; visibility: hidden; }
+
+/* 시작 화면: 흰 AI 박스 없이 배경 위 두 줄 큰 인사 */
+#phone.greet #answer { background: transparent; box-shadow: none; justify-content: center; padding-bottom: 80px; }
+#phone.greet #answer .say { font-size: 28px; line-height: 1.35; white-space: pre-line; letter-spacing: -0.02em; }
+#answer .say { white-space: pre-line; }
+.me-fly { position: fixed; z-index: 50; pointer-events: none; font-size: var(--body-size); line-height: 1.45; font-weight: 600;
+  padding: 10px 14px; border-radius: 18px 18px 4px 18px; word-break: keep-all; box-sizing: border-box; }

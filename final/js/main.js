@@ -17,6 +17,7 @@
   var timers = [], lastEpoch = -1, lastPlaying = null;
 
   var DICTATION = {
+    start: function () { return engine.steps[1].userLine; },
     fixOrigin: function (s) { return s.userLine; },
     fare: function (s, st) { return st.facts.coupon ? "잠깐 멈춰 줘" : s.couponLine; },
     permission: function () { return "응, 대신 눌러 줘"; },
@@ -100,7 +101,7 @@
       if (s.id === "origin" && st.facts.origin === "wrong") later(3000, function () { act({ type: "CHIP", action: "fixOrigin" }); });
       if (s.id === "fare" && !st.facts.coupon) later(3000, function () { act({ type: "CHIP", action: "applyCoupon" }); });
     } else if (s.kind === "start") {
-      later(3000, function () { act({ type: "START", mode: st.mode }); });
+      later(2500, function () { scripted(s); });
     } else if (s.kind === "ask") {
       later(3000, function () { scripted(s); });
     }
@@ -110,9 +111,10 @@
   function scripted(s) {
     if (s.id === "pay") {
       [1, 2, 3, 4].forEach(function (d, i) { later(450 * (i + 1), function () { press(String(d)); }); });
-    } else if (s.id === "fixOrigin") {
-      if (engine.getState().mode === "voice") { talk(); typeInto("dictation", s.userLine, function () { talkDone(); }); }
-      else typeInto("draft", s.userLine, function () { send(); });
+    } else if (s.id === "fixOrigin" || s.kind === "start") {
+      var line = s.userLine || engine.steps[1].userLine;
+      if (engine.getState().mode === "voice") { talk(); typeInto("dictation", line, function () { talkDone(); }); }
+      else typeInto("draft", line, function () { send(); });
     } else {
       var primary = (s.chips || []).filter(function (c) { return c.primary; })[0];
       if (primary) act({ type: "CHIP", action: primary.action });
@@ -141,11 +143,37 @@
   }
   function submit(text) {
     var st = engine.getState();
+    var src = phone.querySelector("#input .heard, #input textarea");
+    var from = src && src.getBoundingClientRect();
     if (st.overlay === "listening") engine.dispatch({ type: "CLOSE" });
+    if (step().kind === "start") {
+      engine.dispatch({ type: "START", mode: st.mode });
+      draw();
+      flyToBubble(from, text);
+      return;
+    }
     engine.dispatch({ type: "SUBMIT", text: text });
     if (/멈춰/.test(text)) engine.dispatch({ type: "CHIP", action: "stop" });
     else if (/취소/.test(text) && step().id === "done") engine.dispatch({ type: "CHIP", action: "cancelCall" });
     draw();
+  }
+  // 입력한 글이 입력창에서 위쪽 내 말풍선 자리로 옮겨 감
+  function flyToBubble(from, text) {
+    var to = phone.querySelector("#mine .me");
+    var box = phone.querySelector("#answer");
+    if (box && box.animate) box.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 450, delay: 250, easing: "ease-out", fill: "backwards" });
+    if (!from || !to || !to.animate || to.classList.contains("empty")) return;
+    var end = to.getBoundingClientRect();
+    var ghost = document.createElement("div");
+    ghost.className = "me-fly";
+    ghost.textContent = to.textContent;
+    document.body.appendChild(ghost);
+    to.style.visibility = "hidden";
+    var a = ghost.animate([
+      { left: from.left + "px", top: from.top + "px", width: from.width + "px", background: "rgba(90,63,209,0)", color: "#17161C" },
+      { left: end.left + "px", top: end.top + "px", width: end.width + "px", background: "rgba(90,63,209,1)", color: "#fff" },
+    ], { duration: 500, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
+    a.onfinish = function () { ghost.remove(); to.style.visibility = ""; };
   }
   function press(k) {
     if (k === "del") ui.pin = Math.max(0, ui.pin - 1);

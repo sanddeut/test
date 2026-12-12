@@ -116,11 +116,7 @@
     if (o) return head + h;
 
     var body = "";
-    if (step.kind === "start") {
-      body += '<div class="start-choices">' +
-        '<button class="' + (state.mode === "voice" ? "primary" : "") + '" data-action="start:voice">말로 하기</button>' +
-        '<button class="' + (state.mode === "text" ? "primary" : "") + '" data-action="start:text">글로 쓰기</button></div>';
-    } else if (step.viz) {
+    if (step.viz) {
       body += '<div class="viz">' + renderViz(step.viz, state, ui) + "</div>";
     }
     if (step.kind === "announce" && !ui.past && !state.overlay) {
@@ -145,7 +141,6 @@
   }
 
   function inputHTML(state, step, ui) {
-    if (step.kind === "start" && !state.overlay) return "";
     if (state.mode === "voice") {
       var on = state.overlay === "listening";
       if (on) {
@@ -182,7 +177,7 @@
     top.innerHTML = "";
 
     var turns = q("#turns"), t = ui.turn || { i: 0, n: 0 };
-    turns.hidden = step.kind === "start" && !state.overlay;
+    turns.hidden = step.kind === "start" && state.overlay !== "history";
     var past = state.overlay === "history";
     turns.innerHTML =
       '<button data-action="turn:prev" aria-label="이전 대화"' + (t.i <= 0 ? " disabled" : "") + ">" + ARROW_L + "<span>이전</span></button>" +
@@ -194,6 +189,7 @@
     if (state.overlay === "appview") root.drawTaxiApp(q("#appshot"), state);
     q("#answer").classList.toggle("past", state.overlay === "history");
     rootEl.classList.toggle("appview", state.overlay === "appview");
+    rootEl.classList.toggle("greet", step.kind === "start" && state.overlay !== "history");
     q("#aux").innerHTML = chipsHTML(state, step);
     var input = q("#input");
     var key = state.mode + "|" + (state.overlay === "listening") + "|" + (step.kind === "start" && !state.overlay);
