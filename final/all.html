@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 도우미 최종안 — 모든 화면</title>
+<meta name="claude:search" content="AI 도우미 택시 부르기 프로토타입의 화면 1번부터 16번까지를 말로 하기와 글로 쓰기 두 줄로 한 페이지에 모아 보는 화면 모음이에요. 각 화면은 실제 프로토타입을 축소해 띄운 것이고, 크기를 바꾸거나 화면을 눌러 크게 열 수 있어요.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#E9E6DF;--ink:#17161C;--ink2:#4E4C57;--accent:#5A3FD1;--s:.5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:28px 32px 8px}
+h1{font-size:32px;line-height:1.1;margin:0}
+.sizes{display:flex;gap:8px}
+.sizes button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #D3CFC6;background:#fff;font:inherit;font-weight:500;cursor:pointer}
+.sizes button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+section{padding:12px 32px 28px}
+h2{font-size:20px;margin:0 0 14px}
+.grid{display:flex;flex-wrap:wrap;gap:28px 20px}
+figure{margin:0;width:calc(390px * var(--s))}
+.frame{width:calc(390px * var(--s));height:calc(844px * var(--s));overflow:hidden;border-radius:calc(28px * var(--s));box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 30px rgba(0,0,0,.08);background:#fff;position:relative}
+.frame iframe{width:390px;height:844px;border:0;transform:scale(var(--s));transform-origin:0 0;pointer-events:none}
+.frame a{position:absolute;inset:0}
+.frame a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+figcaption{margin-top:8px;font-size:14px;line-height:1.4;color:var(--ink2)}
+figcaption b{color:var(--ink);margin-right:4px}
+.note{font-size:14px;color:var(--ink2);padding:0 32px}
+</style>
+</head>
+<body>
+<header>
+  <h1>모든 화면</h1>
+  <div class="sizes" role="group" aria-label="화면 크기">
+    <button data-s=".35">작게</button><button data-s=".5" aria-pressed="true">보통</button><button data-s=".75">크게</button>
+  </div>
+</header>
+<p class="note">화면을 누르면 그 화면부터 실제로 눌러 볼 수 있게 열려요.</p>
+<section><h2>말로 하기</h2><div class="grid" id="voice"></div></section>
+<section><h2>글로 쓰기</h2><div class="grid" id="text"></div></section>
+<script>
+{
+  const APP = document.documentElement.dataset.app || "index.html";
+  const NAMES = ["시작 · 입력 방식 고르기","요청 이해","앱 사용 허락","출발지 정함 (오류① 대구 용산역)","출발지 다시 묻기","목적지 정함","택시 종류 확인","금액 확인 (오류② 쿠폰 놓침)","결제 비밀번호 (내가 입력)","최종 확인","호출 완료","멈췄을 때","기기 뒤로 가기","지난 대화 보기","앱 화면 보기","듣는 중"];
+  const card = (n, mode) => {
+    const hash = "s" + n + (mode === "text" ? "-text" : "");
+    return `<figure><div class="frame"><iframe loading="lazy" title="${n}번 화면" src="${APP}#${hash}" tabindex="-1"></iframe><a href="${APP}#${hash}" aria-label="${n}번 화면 열기"></a></div><figcaption><b>${n}</b>${NAMES[n - 1]}</figcaption></figure>`;
+  };
+  const nums = Array.from({ length: 16 }, (_, i) => i + 1);
+  document.getElementById("voice").innerHTML = nums.map(n => card(n, "voice")).join("");
+  document.getElementById("text").innerHTML = nums.filter(n => n !== 16).map(n => card(n, "text")).join("");
+  const btns = document.querySelectorAll(".sizes button");
+  btns.forEach(b => b.addEventListener("click", () => {
+    document.documentElement.style.setProperty("--s", b.dataset.s);
+    btns.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+}
+</script>
+</body>
+</html>
