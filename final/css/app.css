@@ -281,3 +281,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #answer .me.empty { visibility: hidden; }
 #answer .turn-ai { display: flex; justify-content: flex-start; flex: none; }
 #answer .turn-ai .say { max-width: 92%; text-align: left; }
+
+/* 내가 한 말은 하얀 AI 박스 바깥 위쪽 오른쪽 */
+#mine { flex: none; display: flex; justify-content: flex-end; margin: 0 12px 10px; min-height: 44px; }
+#mine .me { max-width: 82%; background: var(--accent); color: #fff; font-size: var(--body-size); line-height: 1.45; font-weight: 600;
+  padding: 10px 14px; border-radius: 18px 18px 4px 18px; word-break: keep-all; }
+#mine .me.empty { visibility: hidden; }
+#phone.appview #mine { display: none; }
+/* 자리 고정: 말풍선 두 줄 높이로 고정, 아래 정렬. 시작 화면도 이전/다음 줄 자리는 비워 둠 */
+#mine { height: 70px; min-height: 0; align-items: flex-end; overflow: hidden; }
+#turns[hidden] { display: flex; visibility: hidden; }

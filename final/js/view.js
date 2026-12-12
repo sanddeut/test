@@ -86,6 +86,14 @@
   }
   var OWNER_TEXT = { ai: "AI가 앱을 쓰는 중", user: "내가 입력하는 중", none: "AI 도우미", paused: "AI가 멈춰 있어요" };
 
+  // 내가 한 말: 하얀 AI 박스 바깥 위, 오른쪽 고정 자리
+  function mineHTML(state, step, ui) {
+    if (state.overlay === "history" && ui.past) return mineHTML(ui.past.state, ui.past.step, { past: true });
+    var o = state.overlay;
+    var mine = o === "stopped" ? "멈춰 줘" : o === "back" ? "뒤로 가기" : step.kind === "start" ? "" : lastUserLine(state);
+    return '<div class="me' + (mine ? "" : " empty") + '">' + esc(mine) + "</div>";
+  }
+
   function answerHTML(state, step, ui) {
     if (state.overlay === "history" && ui.past) {
       return answerHTML(ui.past.state, ui.past.step, { past: true, typed: null, pin: 0 });
@@ -104,10 +112,7 @@
       fullSay = sayOf(step, state);
     }
     var shown = ui.typed == null ? fullSay : fullSay.slice(0, ui.typed);
-    // 한 단계 = 내가 한 말(오른쪽) + AI가 한 말(왼쪽), 자리 고정
-    var mine = o === "stopped" ? "멈춰 줘" : o === "back" ? "뒤로 가기" : step.kind === "start" ? "" : lastUserLine(state);
-    var head = '<div class="turn-me"><div class="me' + (mine ? "" : " empty") + '">' + esc(mine) + "</div></div>" +
-      '<div class="turn-ai"><div class="say" data-full="' + esc(fullSay) + '">' + esc(shown) + "</div></div>";
+    var head = '<div class="turn-ai"><div class="say" data-full="' + esc(fullSay) + '">' + esc(shown) + "</div></div>";
     if (o) return head + h;
 
     var body = "";
@@ -184,6 +189,7 @@
       '<span class="where">' + (past ? "지난 대화 " + (t.i + 1) + " / " + t.n : "") + "</span>" +
       '<button data-action="turn:next" aria-label="다음 대화"' + (past ? "" : " disabled") + "><span>다음</span>" + ARROW_R + "</button>";
 
+    q("#mine").innerHTML = mineHTML(state, step, ui);
     q("#answer").innerHTML = answerHTML(state, step, ui);
     if (state.overlay === "appview") root.drawTaxiApp(q("#appshot"), state);
     q("#answer").classList.toggle("past", state.overlay === "history");
