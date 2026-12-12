@@ -19,10 +19,10 @@
   --ok-soft: #E3F3EA;
 
   /* 글자 (고령층 가독성: 본문 18px 이상) */
-  --say-size: 30px;
-  --say-line: 1.36;
-  --body-size: 18px;
-  --small-size: 15px;
+  --say-size: 18px;
+  --say-line: 1.45;
+  --body-size: 16px;
+  --small-size: 14px;
 
   /* 모양 */
   --radius: 24px;
@@ -31,7 +31,7 @@
   --shadow: 0 1px 2px rgba(23, 22, 28, .04), 0 10px 28px rgba(23, 22, 28, .06);
 
   /* 크기 (누르기 쉬운 높이 48px 이상) */
-  --topbar-h: 56px;
+  --topbar-h: 20px;
   --navbar-h: 44px;
   --talk-size: 96px;
   --chip-h: 48px;

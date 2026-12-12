@@ -36,8 +36,36 @@
   }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
+  // 지난 대화: 시작 다음 단계부터 지금 단계 바로 앞까지, 한 단계씩
+  function pastTurns() { var n = engine.getState().stepIndex, a = []; for (var i = 1; i < n; i++) a.push(i); return a; }
+  function snapshot(idx) {
+    var e = createEngine(SCENARIO, { mode: engine.getState().mode });
+    e.dispatch({ type: "JUMP", index: idx });
+    return { state: e.getState(), step: e.steps[idx] };
+  }
+  function turnNav(dir) {
+    var st = engine.getState(), list = pastTurns();
+    if (st.overlay !== "history") {
+      if (dir < 0 && list.length) { ui.viewAt = list.length - 1; act({ type: "OPEN", overlay: "history" }); }
+      return;
+    }
+    ui.viewAt += dir;
+    if (ui.viewAt >= list.length) { act({ type: "CLOSE" }); return; }
+    if (ui.viewAt < 0) ui.viewAt = 0;
+    draw();
+  }
+
   function draw() {
     var st = engine.getState();
+    var list = pastTurns();
+    if (st.overlay === "history") {
+      if (ui.viewAt == null || ui.viewAt >= list.length) ui.viewAt = list.length - 1;
+      ui.past = list.length ? snapshot(list[ui.viewAt]) : null;
+      ui.turn = { i: ui.viewAt, n: list.length };
+    } else {
+      ui.viewAt = null; ui.past = null;
+      ui.turn = { i: list.length, n: list.length };
+    }
     var changed = st.epoch !== lastEpoch;
     if (changed) { ui.pin = 0; if (st.overlay !== "listening") ui.dictation = ""; }
     render(phone, st, SCENARIO, ui);
@@ -134,7 +162,8 @@
       case "start": act({ type: "START", mode: arg }); break;
       case "chip": act({ type: "CHIP", action: arg }); break;
       case "open": act({ type: "OPEN", overlay: arg }); break;
-      case "history": act({ type: "OPEN", overlay: "history" }); break;
+      case "history": turnNav(-1); break;
+      case "turn": turnNav(arg === "prev" ? -1 : 1); break;
       case "close": act({ type: "CLOSE" }); break;
       case "back": act({ type: "BACK_CHOICE", choice: arg }); break;
       case "mode": act({ type: "MODE", mode: arg }); break;

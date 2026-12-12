@@ -43,7 +43,7 @@ try {
       check(shown === String(n), `${tag}: data-screen=${shown}`);
       const effMode = n === 16 ? 'voice' : mode;
       if (n !== 1) {
-        const sel = effMode === 'voice' ? '#input .talk-btn' : '#input textarea[rows="2"]';
+        const sel = n === 16 ? '#input .listen-field' : effMode === 'voice' ? '#input .talk-btn' : '#input textarea[rows="2"]';
         check(await page.locator(sel).count() === 1, `${tag}: input area for ${effMode} missing`);
       }
       const top = await page.locator('#topbar').innerText();
@@ -51,6 +51,7 @@ try {
       check(await page.locator('#answer .sub, #answer small').count() === 0, `${tag}: subtext still shown`);
       const fits = await page.evaluate(() => { const a = document.querySelector('#answer'); return a.scrollHeight <= a.clientHeight + 1; });
       check(fits, `${tag}: #answer overflows`);
+      if (n === 15) check(/AI 도우미/.test(await page.locator('#answer .ai-cursor').innerText()), `${tag}: AI cursor missing`);
       await page.screenshot({ path: path.join(shots, `${tag}.png`) });
       await page.close();
     }
@@ -86,9 +87,8 @@ try {
   }
   // 앱 화면 보기 → 15 → 대화로 돌아가기 → 6
   {
-    const { page } = await open('?s=6&mode=text');
-    await page.getByRole('button', { name: '앱 화면 보기' }).click();
-    check(await page.evaluate(() => document.body.dataset.screen) === '15', 'appview: not 15');
+    const { page } = await open('?s=15&mode=text');
+    check(await page.getByRole('button', { name: '앱 화면 보기' }).count() === 0, 'appview: text button still shown');
     await page.getByRole('button', { name: '대화로 돌아가기' }).click();
     check(await page.evaluate(() => document.body.dataset.screen) === '6', 'appview back: not 6');
     // 기기 뒤로 → 13, 방금 한 일 문구
@@ -96,9 +96,16 @@ try {
     check(await page.evaluate(() => document.body.dataset.screen) === '13', 'back: not 13');
     check(/목적지 정하기/.test(await page.locator('body').innerText()), 'back: label missing');
     await page.getByRole('button', { name: '계속하기' }).click();
-    // 지난 대화 보기 → 14
-    await page.getByRole('button', { name: /지난 대화 보기/ }).click();
+    // 이전 → 14 (지난 단계 하나), 한 번 더 이전 → 그 앞 단계, 다음 두 번 → 지금(6)
+    await page.getByRole('button', { name: '이전 대화' }).click();
     check(await page.evaluate(() => document.body.dataset.screen) === '14', 'history: not 14');
+    check(/서울 용산역으로 바꿨어요/.test(await page.locator('#answer').innerText()), 'history: not showing the step before 6');
+    check(await page.locator('#answer .log').count() === 0, 'history: still a bubble list');
+    await page.getByRole('button', { name: '이전 대화' }).click();
+    check(/어느 용산역에서/.test(await page.locator('#answer').innerText()), 'history: prev did not go one step back');
+    await page.getByRole('button', { name: '다음 대화' }).click();
+    await page.getByRole('button', { name: '다음 대화' }).click();
+    check(await page.evaluate(() => document.body.dataset.screen) === '6', 'history: next did not return to now');
     await page.close();
   }
   // 타이머 중 오버레이: 4번 재생 중 멈추고 10초 기다려도 다음 화면으로 넘어가지 않음
