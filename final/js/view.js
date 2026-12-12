@@ -72,12 +72,10 @@
     var o = state.overlay, fullSay, h = "";
     if (o === "stopped") {
       fullSay = "멈췄어요";
-      h += '<div class="sub">앱은 지금 화면 그대로 두었어요. 어떻게 할지 말하거나 써서 알려 주세요.</div>';
       h += '<div class="viz"><div class="card"><div class="k">멈춘 곳</div><div class="v">' + esc(root.backLabel(state) || "시작 전") + "</div></div></div>";
     } else if (o === "back") {
       fullSay = "방금 한 일을 되돌릴까요?";
-      h += '<div class="viz"><div class="card big"><div class="k">방금 한 일</div><div class="v">' + esc(root.backLabel(state)) + '</div></div>' +
-        '<div class="sub">되돌려도 그 앞에 한 일은 그대로 남아요.</div></div>';
+      h += '<div class="viz"><div class="card big"><div class="k">방금 한 일</div><div class="v">' + esc(root.backLabel(state)) + '</div></div>' + "</div>";
     } else if (o === "history") {
       fullSay = "지난 대화";
       h += '<div class="log">' + state.history.map(function (m) { return '<div class="m ' + m.who + '">' + esc(m.text) + "</div>"; }).join("") + "</div>";
@@ -98,11 +96,10 @@
     if (o) return head + h;
 
     var body = "";
-    if (step.sub && !(step.id === "done" && state.facts.cancelled)) body += '<div class="sub">' + esc(step.sub) + "</div>";
     if (step.kind === "start") {
       body += '<div class="start-choices">' +
-        '<button class="' + (state.mode === "voice" ? "primary" : "") + '" data-action="start:voice">말로 하기<small>버튼을 누르고 말씀하세요</small></button>' +
-        '<button class="' + (state.mode === "text" ? "primary" : "") + '" data-action="start:text">글로 쓰기<small>글자를 써서 시키세요</small></button></div>';
+        '<button class="' + (state.mode === "voice" ? "primary" : "") + '" data-action="start:voice">말로 하기</button>' +
+        '<button class="' + (state.mode === "text" ? "primary" : "") + '" data-action="start:text">글로 쓰기</button></div>';
     } else if (step.viz) {
       body += '<div class="viz">' + renderViz(step.viz, state, ui) + "</div>";
     }
@@ -139,6 +136,9 @@
       '<button class="link-btn mode-switch" data-action="mode:voice">말로 하기로 바꾸기</button>';
   }
 
+  var CHEV_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  var CHEV_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
   var NAV = '<button data-action="navback" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>' +
     '<button aria-label="홈" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg></button>' +
     '<button aria-label="최근 앱" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>';
@@ -154,12 +154,14 @@
     var top = q("#topbar");
     top.dataset.owner = owner;
     var appOpen = state.stepIndex >= scenario.steps.map(function (s) { return s.id; }).indexOf("origin");
-    top.innerHTML = '<span class="who"><i class="dot"></i>' + OWNER_TEXT[owner] + "</span>" +
+    top.innerHTML = '<span class="who"></span>' +
       (appOpen && state.overlay !== "appview" ? btn("앱 화면 보기", "open:appview", "link-btn") : "");
 
     var hist = q("#history-toggle");
     hist.hidden = step.kind === "start" && !state.overlay;
-    hist.textContent = state.overlay === "history" ? "지난 대화 닫기" : "지난 대화 보기";
+    var open = state.overlay === "history";
+    hist.innerHTML = (open ? CHEV_DOWN : CHEV_UP) + "<span>" + (open ? "닫기" : "지난 대화") + "</span>";
+    hist.setAttribute("aria-label", open ? "지난 대화 닫기" : "지난 대화 보기");
     hist.dataset.action = state.overlay === "history" ? "close" : "history";
 
     q("#answer").innerHTML = answerHTML(state, step, ui);

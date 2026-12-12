@@ -47,7 +47,8 @@ try {
         check(await page.locator(sel).count() === 1, `${tag}: input area for ${effMode} missing`);
       }
       const top = await page.locator('#topbar').innerText();
-      check(n === 1 || /AI|내가|앱/.test(top), `${tag}: topbar text "${top}"`);
+      check(!/AI 도우미|쓰는 중|입력하는 중|멈춰 있어요/.test(top), `${tag}: status chip still shown "${top}"`);
+      check(await page.locator('#answer .sub, #answer small').count() === 0, `${tag}: subtext still shown`);
       const fits = await page.evaluate(() => { const a = document.querySelector('#answer'); return a.scrollHeight <= a.clientHeight + 1; });
       check(fits, `${tag}: #answer overflows`);
       await page.screenshot({ path: path.join(shots, `${tag}.png`) });

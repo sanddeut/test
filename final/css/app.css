@@ -210,3 +210,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .log .m.ai { background: var(--sunken); border: 1px solid var(--line); }
 .key .del { font-size: 16px; color: var(--ink-2); }
 .log { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, #000 28px); padding-top: 8px; }
+
+/* 정리: 상단 상태 칩 없음, 지난 대화는 가운데 쉐브론 */
+#topbar .who { display: none; }
+#topbar { justify-content: flex-end; }
+#history-toggle { align-self: center; margin: 0 auto 6px; display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 44px; padding: 0 16px; color: var(--ink-2); font-size: var(--small-size); text-decoration: none; }
+#history-toggle svg { width: 22px; height: 22px; margin-bottom: -2px; }
+#history-toggle[hidden] { display: none; }
