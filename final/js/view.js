@@ -35,7 +35,7 @@
         for (var i = 0; i < 4; i++) dots += '<i class="' + (i < n ? "on" : "") + '"></i>';
         var keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"].map(function (k) {
           if (!k) return '<button class="key" tabindex="-1" aria-hidden="true"></button>';
-          return '<button class="key" data-action="key:' + k + '" data-key="' + k + '"' + (k === "del" ? ' aria-label="지우기">⌫' : ">" + k) + "</button>";
+          return '<button class="key" data-action="key:' + k + '" data-key="' + k + '"' + (k === "del" ? ' aria-label="지우기"><span class="del">지우기</span>' : ">" + k) + "</button>";
         }).join("");
         return '<div class="dots" aria-label="입력한 자리 ' + n + '개">' + dots + '</div><div class="keys">' + keys + "</div>";
       }
